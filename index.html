@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Weather Predictor</title>
+  <style>
+    body {
+      background: linear-gradient(to right, #6dd5fa, #2980b9);
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .card {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+      width: 350px;
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #2980b9;
+    }
+    #result {
+      margin-top: 20px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>🌤️ Weather Predictor</h2>
+    <input type="number" id="maxtempC" placeholder="Max Temperature (°C)" />
+    <input type="number" id="mintempC" placeholder="Min Temperature (°C)" />
+    <input type="number" id="windspeedKmph" placeholder="Wind Speed (kmph)" />
+    <button onclick="predictWeather()">Predict</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    async function predictWeather() {
+      const maxtempC = document.getElementById('maxtempC').value;
+      const mintempC = document.getElementById('mintempC').value;
+      const windspeedKmph = document.getElementById('windspeedKmph').value;
+
+      const resultDiv = document.getElementById('result');
+      resultDiv.innerHTML = "⏳ Predicting...";
+
+      if (!maxtempC || !mintempC || !windspeedKmph) {
+        resultDiv.innerHTML = "❗ Please fill all fields.";
+        return;
+      }
+
+      try {
+        const response = await fetch('http://127.0.0.1:5000/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            maxtempC: parseFloat(maxtempC),
+            mintempC: parseFloat(mintempC),
+            windspeedKmph: parseFloat(windspeedKmph)
+          })
+        });
+
+        const data = await response.json();
+
+        if (data.weather_condition) {
+          resultDiv.innerHTML = `✅ Predicted Weather: <span style="color:green">${data.weather_condition}</span>`;
+        } else {
+          resultDiv.innerHTML = `❌ Error: ${data.error || 'Something went wrong'}`;
+        }
+
+      } catch (err) {
+        resultDiv.innerHTML = "❌ Server error. Make sure Flask is running.";
+      }
+    }
+  </script>
+</body>
+</html>
